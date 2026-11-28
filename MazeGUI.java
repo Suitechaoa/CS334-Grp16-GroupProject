@@ -16,6 +16,7 @@ public class MazeGUI extends JFrame {
 	private int stepCounter;  // local variable to track steps taken
 	private int coinCounter;  // local variable to store the number of coins collected
 	private String[] options = {"Yes", "No"};
+	private String[] levelSelect = {"level1.csv","Decisions.csv"};
 
 	public MazeGUI() {
 		setTitle("16-Bit Maze");
@@ -25,10 +26,13 @@ public class MazeGUI extends JFrame {
 
 		initMenu();
 
+
 		infoPanel = new InfoPanel();
 		gamePanel = new GamePanel();
 		add(infoPanel, BorderLayout.NORTH);
 		add(gamePanel, BorderLayout.CENTER);
+
+		levelSelect();
 
 		// Handle Keyboard Input
 		addKeyListener(new KeyAdapter() {
@@ -80,6 +84,8 @@ public class MazeGUI extends JFrame {
 					infoPanel.setInfoSteps(0);  // resets steps to 0
 					infoPanel.setInfoCoins(0);	   // resets coins to 0
 
+					levelSelect();
+
 					}
 				}
 			}
@@ -104,7 +110,7 @@ public class MazeGUI extends JFrame {
 	}
 
 	private void openFile() {
-		JFileChooser fileChooser = new JFileChooser(System.getProperty("user.dir"));
+		JFileChooser fileChooser = new JFileChooser("src/edu/txst/project");
 		int result = fileChooser.showOpenDialog(this);
 
 		if (result == JFileChooser.APPROVE_OPTION) {
@@ -122,6 +128,46 @@ public class MazeGUI extends JFrame {
 			// Reset coins
 			infoPanel.setInfoCoins(0);
 		}
+	}
+
+	private void openFile(File levelFile){
+
+			CSVBoardLoader loader = new CSVBoardLoader();
+
+			// Load and Store
+			originalBoard = loader.load(levelFile.getAbsolutePath());
+			currentBoard = originalBoard.clone();
+			engine = new GameEngine(currentBoard);
+
+			resetItem.setEnabled(true);
+			gamePanel.setBoard(currentBoard);
+			gamePanel.repaint();
+			// Reset coins
+			infoPanel.setInfoCoins(0);
+	}
+
+	private void levelSelect(){
+	int choice = JOptionPane.showOptionDialog(MazeGUI.this,
+		"What level would you like?","Hello!",
+		JOptionPane.DEFAULT_OPTION,
+		JOptionPane.QUESTION_MESSAGE,
+		null,
+		levelSelect,
+		levelSelect[0]);
+
+		if (choice == 0){
+			File levelDirectory = new File("src/edu/txst/project/level1.csv");
+			openFile(levelDirectory);
+		}
+		if (choice == 1){
+			File levelDirectory = new File("src/edu/txst/project/Decisions.csv");
+			openFile(levelDirectory);
+
+		}
+
+
+
+
 	}
 
 	private void resetGame() {
